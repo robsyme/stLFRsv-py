@@ -9,6 +9,12 @@ logger = logging.getLogger(__name__)
 
 
 def build_parser() -> argparse.ArgumentParser:
+    """Build the argument parser for the stlfrsv command.
+
+    Parameters are organized into three groups: required (--bam, --output),
+    auto-detected (--gap-size, --bin-size, --merge-distance), and optional
+    filtering/tuning flags.
+    """
     parser = argparse.ArgumentParser(
         prog="stlfrsv",
         description="Structural variation detection for stLFR linked-read data",
@@ -41,6 +47,12 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> None:
+    """Run the full stLFRsv SV detection pipeline.
+
+    Orchestrates all 7 stages: read BAM, segment, cluster, link, phase,
+    judge, filter, merge, and write VCF. Parameters not provided on the
+    command line are auto-detected from the gap-distance distribution.
+    """
     parser = build_parser()
     args = parser.parse_args(argv)
 
