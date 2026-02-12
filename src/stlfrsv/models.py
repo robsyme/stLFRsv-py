@@ -1,3 +1,8 @@
+"""Core data models for the stLFRsv pipeline.
+
+All pipeline stages communicate through these four dataclasses:
+Segment -> Cluster -> Link -> SVEvent.
+"""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -5,6 +10,12 @@ from dataclasses import dataclass, field
 
 @dataclass
 class Segment:
+    """A contiguous run of reads from a single barcode on one chromosome.
+
+    Produced by Stage 1 (segmentation). Each segment represents a genomic
+    interval where a barcode has continuous read coverage, bounded by gaps
+    exceeding the gap_size threshold or chromosome boundaries.
+    """
     barcode: int
     chrom: str
     start: int
@@ -19,6 +30,13 @@ class Segment:
 
 @dataclass
 class Cluster:
+    """A bin-aligned collection of segment endpoints at a genomic position.
+
+    Produced by Stage 2 (clustering). Left (L) clusters collect segment start
+    positions; right (R) clusters collect segment end positions. Each cluster
+    is positioned at a multiple of bin_size.
+    """
+
     cluster_id: int
     chrom: str
     position: int
@@ -36,6 +54,12 @@ class Cluster:
 
 @dataclass
 class Link:
+    """A pair of clusters sharing more barcodes than expected by chance.
+
+    Produced by Stage 3 (linking). The SV type is inferred from cluster
+    orientations: RL=DEL, LR=DUP, RR/LL=INV, different chromosomes=TRA.
+    """
+
     cluster_a: Cluster
     cluster_b: Cluster
     shared_barcodes: int
@@ -61,6 +85,12 @@ class Link:
 
 @dataclass
 class SVEvent:
+    """A structural variant call composed of one or more merged links.
+
+    Produced by Stage 7 (merging). The primary_link (highest-scoring) determines
+    the reported position, SV type, and quality score.
+    """
+
     event_id: str
     links: list[Link] = field(default_factory=list)
     filter_status: str = "."
