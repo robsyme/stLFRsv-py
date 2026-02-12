@@ -14,6 +14,12 @@ def find_links(
     min_shared: int = 4,
     min_sv_size: int = 20_000,
 ) -> list[Link]:
+    """Find cluster pairs sharing at least min_shared barcodes (Stage 3).
+
+    Tests all cluster pairs. For same-chromosome pairs, also requires
+    distance >= min_sv_size to avoid noise from normal barcode spread.
+    Inter-chromosomal pairs skip the distance filter.
+    """
     links: list[Link] = []
 
     for c1, c2 in combinations(clusters, 2):

@@ -8,6 +8,15 @@ from stlfrsv.models import Cluster, Segment
 
 
 def cluster_segments(segments: list[Segment], bin_size: int) -> list[Cluster]:
+    """Bin segment start/end positions into clusters (Stage 2).
+
+    For each segment, creates two cluster entries:
+    - Left (L): start rounded up to next bin boundary
+    - Right (R): end rounded down to current bin boundary
+
+    Segments sharing the same (chrom, bin_position, orientation) are grouped
+    into a single cluster. Returns clusters sorted by (chrom, position, orientation).
+    """
     bins: dict[tuple[str, int, str], list[Segment]] = defaultdict(list)
 
     for seg in segments:
