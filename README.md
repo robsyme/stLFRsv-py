@@ -6,13 +6,37 @@ A Python reimplementation of [BGI-biotools/stLFRsv](https://github.com/BGI-bioto
 
 ## Installation
 
+Using [uv](https://docs.astral.sh/uv/) (recommended):
+
 ```bash
+uv tool install git+https://github.com/robsyme/stLFRsv-py
+```
+
+Or run directly without installing:
+
+```bash
+uvx --from git+https://github.com/robsyme/stLFRsv-py stlfrsv --bam sample.bam --output calls.vcf
+```
+
+From a local clone:
+
+```bash
+uv tool install .
+```
+
+Using pip:
+
+```bash
+pip install git+https://github.com/robsyme/stLFRsv-py
+# or from a local clone
 pip install .
 ```
 
-Or for development:
+For development:
 
 ```bash
+uv sync --dev
+# or
 pip install -e ".[dev]"
 ```
 
