@@ -6,7 +6,20 @@ build-backend = "hatchling.build"
 name = "stlfrsv"
 version = "0.1.0"
 description = "Structural variation detection for stLFR linked-read sequencing data"
+readme = "README.md"
+license = "MIT"
 requires-python = ">=3.10"
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "License :: OSI Approved :: MIT License",
+]
 dependencies = [
     "pysam>=0.22",
     "numpy>=1.24",
@@ -20,3 +33,6 @@ stlfrsv = "stlfrsv.cli:main"
 dev = [
     "pytest>=7.0",
 ]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
