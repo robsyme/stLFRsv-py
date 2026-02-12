@@ -14,10 +14,20 @@ BARCODE_ZERO = 0
 
 
 def encode_barcode(a: int, b: int, c: int) -> int:
+    """Pack three 20-bit barcode components into a single 60-bit integer.
+
+    The stLFR barcode format is A_B_C where each component is 0-1048575.
+    This packs them as (a << 40) | (b << 20) | c for efficient comparison.
+    """
     return (a << 40) | (b << 20) | c
 
 
 def parse_barcode(read_name: str) -> int | None:
+    """Extract and encode the stLFR barcode from a read name.
+
+    Expects format 'readname#A_B_C'. Returns None for barcode 0_0_0
+    (unassigned). Raises ValueError if '#' delimiter is missing.
+    """
     parts = read_name.rsplit("#", 1)
     if len(parts) != 2:
         raise ValueError(f"Read name missing '#' delimiter: {read_name}")
