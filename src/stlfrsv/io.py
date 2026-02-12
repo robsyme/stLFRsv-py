@@ -1,6 +1,15 @@
 """I/O helpers for BAM reading and barcode parsing."""
 from __future__ import annotations
 
+import logging
+import re
+
+import pysam
+
+from stlfrsv.segment import ReadPair
+
+logger = logging.getLogger(__name__)
+
 BARCODE_ZERO = 0
 
 
@@ -17,3 +26,49 @@ def parse_barcode(read_name: str) -> int | None:
     if a == 0 and b == 0 and c == 0:
         return None
     return encode_barcode(a, b, c)
+
+
+_HUMAN_CHROM = re.compile(r"^(?:chr)?[0-9]{1,2}$|^(?:chr)?[XYM]$")
+
+
+def read_pairs_from_bam(
+    bam_path: str,
+    max_insert_size: int = 900,
+    human_only: bool = False,
+) -> list[ReadPair]:
+    """Read proper pairs from BAM and convert to ReadPair objects.
+
+    Filters applied (matching split_process in barcode-sort.cpp):
+    - Must be mapped, mate mapped, not duplicate, read1 only
+    - Same chromosome as mate
+    - Insert size < 3 * max_insert_size
+    - Barcode not 0_0_0
+    - Optional: human chromosomes only
+    """
+    pairs: list[ReadPair] = []
+
+    with pysam.AlignmentFile(bam_path, "rb") as bam:
+        for read in bam.fetch():
+            if read.is_unmapped or read.mate_is_unmapped:
+                continue
+            if read.is_duplicate or read.is_read2:
+                continue
+            if read.reference_id != read.next_reference_id:
+                continue
+            if abs(read.template_length) >= 3 * max_insert_size:
+                continue
+
+            if human_only:
+                chrom = read.reference_name
+                if not _HUMAN_CHROM.match(chrom):
+                    continue
+
+            barcode = parse_barcode(read.query_name)
+            if barcode is None:
+                continue
+
+            mid_pos = (read.reference_start + 1 + read.next_reference_start + 1) // 2
+            pairs.append(ReadPair(barcode=barcode, chrom=read.reference_name, mid_pos=mid_pos))
+
+    logger.info("Read %d proper pairs from %s", len(pairs), bam_path)
+    return pairs
