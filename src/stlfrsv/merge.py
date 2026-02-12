@@ -4,6 +4,12 @@ from stlfrsv.models import Link, SVEvent
 
 
 def merge_links(links: list[Link], merge_distance: int, max_links: int = 4) -> list[SVEvent]:
+    """Merge nearby links into SV events (Stage 7).
+
+    Two links merge if both their A and B cluster positions are within
+    merge_distance. Each event contains at most max_links links. Events
+    receive sequential IDs ('S1', 'S2', ...).
+    """
     if not links:
         return []
     assigned = [False] * len(links)

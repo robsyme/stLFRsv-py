@@ -5,6 +5,12 @@ from stlfrsv.models import Link
 
 
 def split_by_haplotype(links: list[Link], phase_data: dict[int, str] | None) -> list[Link]:
+    """Assign haplotype labels to links using barcode phase data (Stage 4).
+
+    For each link, counts phased shared barcodes. Assigns the majority
+    haplotype if >= 75% agree, otherwise 'mixed'. Without phase_data,
+    all links pass through with phase=None.
+    """
     if phase_data is None:
         return links
     for link in links:

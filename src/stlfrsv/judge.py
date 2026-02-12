@@ -23,6 +23,12 @@ def _quadrants(matrix: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray, 
 
 
 def score_heatmap(matrix: np.ndarray, sv_type: str, pass_threshold: float = 20.0) -> HeatmapResult:
+    """Score a barcode contact matrix for SV signal strength (Stage 5).
+
+    Splits the matrix into quadrants and uses the Wilcoxon rank-sum test
+    to compare signal quadrants (expected elevated for the SV type) against
+    noise quadrants. Returns a HeatmapResult with score and PASS/FAIL status.
+    """
     q1, q2, q3, q4 = _quadrants(matrix)
 
     match sv_type:
@@ -69,6 +75,12 @@ def build_contact_matrix(
     window: int,
     bin_size: int,
 ) -> np.ndarray:
+    """Build a 2D barcode contact matrix around two breakpoint positions.
+
+    For each barcode present in both regions, increments the matrix cell
+    at the binned positions of that barcode's reads. The resulting matrix
+    is n_bins x n_bins where n_bins = 2 * window / bin_size.
+    """
     n_bins = 2 * window // bin_size
     matrix = np.zeros((n_bins, n_bins), dtype=int)
     start_a = center_a - window

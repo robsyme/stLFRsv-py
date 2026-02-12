@@ -4,6 +4,10 @@ from stlfrsv.models import Link
 
 
 def parse_bed(lines: list[str]) -> list[tuple[str, int, int]]:
+    """Parse BED-format lines into (chrom, start, end) tuples.
+
+    Skips blank lines and lines starting with '#'.
+    """
     regions = []
     for line in lines:
         line = line.strip()
@@ -15,6 +19,10 @@ def parse_bed(lines: list[str]) -> list[tuple[str, int, int]]:
 
 
 def parse_bedpe(lines: list[str]) -> list[tuple[str, int, int, str, int, int]]:
+    """Parse BEDPE-format lines into (chr1, s1, e1, chr2, s2, e2) tuples.
+
+    Skips blank lines and lines starting with '#'.
+    """
     regions = []
     for line in lines:
         line = line.strip()
@@ -37,6 +45,11 @@ def _in_control(chrom_a, pos_a, chrom_b, pos_b, control):
 
 
 def apply_filters(links, blacklist=None, control_list=None):
+    """Apply blacklist and control-list filters to links (Stage 6).
+
+    Sets link.filters['blacklist'] and link.filters['control'] to
+    'PASS' or 'FAIL'. Links are returned in-place (not copied).
+    """
     for link in links:
         ca, cb = link.cluster_a, link.cluster_b
         link.filters["blacklist"] = (
