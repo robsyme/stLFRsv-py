@@ -59,3 +59,29 @@ def score_heatmap(matrix: np.ndarray, sv_type: str, pass_threshold: float = 20.0
 
     status = "PASS" if score >= pass_threshold else "FAIL"
     return HeatmapResult(score=score, status=status)
+
+
+def build_contact_matrix(
+    barcode_positions_a: dict[int, list[int]],
+    barcode_positions_b: dict[int, list[int]],
+    center_a: int,
+    center_b: int,
+    window: int,
+    bin_size: int,
+) -> np.ndarray:
+    n_bins = 2 * window // bin_size
+    matrix = np.zeros((n_bins, n_bins), dtype=int)
+    start_a = center_a - window
+    start_b = center_b - window
+    shared_barcodes = set(barcode_positions_a.keys()) & set(barcode_positions_b.keys())
+    for bc in shared_barcodes:
+        for pos_a in barcode_positions_a[bc]:
+            bin_a = (pos_a - start_a) // bin_size
+            if not (0 <= bin_a < n_bins):
+                continue
+            for pos_b in barcode_positions_b[bc]:
+                bin_b = (pos_b - start_b) // bin_size
+                if not (0 <= bin_b < n_bins):
+                    continue
+                matrix[bin_a, bin_b] += 1
+    return matrix
