@@ -21,6 +21,12 @@ _VCF_HEADER = """##fileformat=VCFv4.2
 
 
 def write_vcf(events: list[SVEvent], output: io.TextIOBase) -> None:
+    """Write SV events as VCF 4.2 records.
+
+    Intra-chromosomal SVs (DEL, DUP, INV) use standard <TYPE> ALT notation
+    with END and SVLEN. Translocations use BND breakend notation. Each
+    record includes SHARED_BC and NLINKS INFO fields.
+    """
     output.write(_VCF_HEADER.format(date=date.today().strftime("%Y%m%d")))
     output.write("\n")
     for event in events:

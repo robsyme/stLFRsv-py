@@ -46,6 +46,13 @@ def compute_segment_frequency(
     max_len: int = 400_000,
     bin_ratio: float = 0.65,
 ) -> dict[int, float]:
+    """Compute expected barcode overlap probability by genomic distance.
+
+    For each barcode, calculates the fraction of total segment length that
+    extends beyond each distance threshold. Averages across barcodes and
+    scales by bin_ratio. Used to distinguish true SV signal from expected
+    barcode spread.
+    """
     accum: dict[int, list] = {}
 
     for seg_lengths in segment_lengths_per_barcode:
