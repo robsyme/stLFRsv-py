@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import logging
+import os
 import re
 
 import pysam
@@ -41,6 +42,30 @@ def parse_barcode(read_name: str) -> int | None:
 _HUMAN_CHROM = re.compile(r"^(?:chr)?[0-9]{1,2}$|^(?:chr)?[XYM]$")
 
 
+def ensure_bam_index(bam_path: str) -> None:
+    """Create a BAM index if one does not already exist.
+
+    Checks for both ``<bam>.bai`` and ``<prefix>.bai`` naming conventions.
+    If neither exists, creates the index with ``pysam.index()``.  Raises
+    :class:`SystemExit` with a user-friendly message when indexing fails
+    (e.g. the BAM is not coordinate-sorted).
+    """
+    index_path = bam_path + ".bai"
+    alt_index = bam_path.removesuffix(".bam") + ".bai"
+
+    if os.path.exists(index_path) or os.path.exists(alt_index):
+        return
+
+    logger.info("BAM index not found, creating: %s", index_path)
+    try:
+        pysam.index(bam_path)
+    except pysam.SamtoolsError as exc:
+        raise SystemExit(
+            f"Error: Failed to index '{bam_path}'. "
+            "Ensure the BAM file is coordinate-sorted (samtools sort)."
+        ) from exc
+
+
 def read_pairs_from_bam(
     bam_path: str,
     max_insert_size: int = 900,
@@ -56,6 +81,7 @@ def read_pairs_from_bam(
     - Optional: human chromosomes only
     """
     pairs: list[ReadPair] = []
+    ensure_bam_index(bam_path)
 
     with pysam.AlignmentFile(bam_path, "rb") as bam:
         for read in bam.fetch():
